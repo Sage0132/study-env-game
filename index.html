@@ -418,6 +418,16 @@ body{
 .stat-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)}
 .stat-row:last-child{border-bottom:none}
 
+/* ── TIP ITEM ── */
+.tip-item{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:9px 0;
+  border-bottom:1px solid var(--border);
+  font-size:13.5px;line-height:1.6;color:var(--text-dim);
+}
+.tip-item:last-child{border-bottom:none}
+.tip-icon{font-size:18px;flex-shrink:0;margin-top:2px}
+
 /* ── W FULL ── */
 .w-full{width:100%}
 .text-center{text-align:center}
@@ -577,9 +587,16 @@ body{
   <div class="panel panel-amber w-full anim-up delay-1">
     <div style="font-size:11px;color:var(--text-muted);letter-spacing:1.5px;margin-bottom:4px;font-weight:700">🔬 藍圖選擇紀錄</div>
     <div id="p2-summary"></div>
+    <div class="divider" style="margin:12px 0"></div>
+    <p id="p2-situation" style="font-size:13.5px;line-height:1.85;color:var(--text-dim)"></p>
   </div>
 
-  <button class="btn btn-cyan anim-up delay-2" onclick="showFinal()">
+  <div class="panel panel-cyan w-full anim-up delay-2">
+    <div style="font-size:11px;color:var(--text-muted);letter-spacing:1.5px;margin-bottom:12px;font-weight:700">🔧 基地建置建議</div>
+    <div id="p2-tips"></div>
+  </div>
+
+  <button class="btn btn-cyan anim-up delay-3" onclick="showFinal()">
     📊 查看完整診斷報告
   </button>
 
@@ -713,18 +730,36 @@ const P2_TIERS = {
     panelCls:'panel-balanced', nameCls:'var(--cyan)',
     desc:'你的藍圖達到了產能與舒適的完美平衡！這是長期作戰的最佳選擇，能讓你既保持專注，又不會耗盡精神值。',
     tip:'環境偏好多元，能適應不同情境的作戰需求。',
+    situation:'你的理想基地是一個靈活的混合型空間。你知道自己在哪些方面需要舒適、在哪些方面需要清醒——這種自我覺察就是最強的學習武器。依心情微調你的基地，讓它始終為你服務。',
+    tips:[
+      {icon:'💡', text:'準備可調亮度的檯燈，依當天狀態彈性調整'},
+      {icon:'🎧', text:'備好降噪耳機：想安靜就戴上，想放鬆就播音樂'},
+      {icon:'📐', text:'把不同任務分配到不同空間：深度思考在大桌，複習在小角落'},
+    ],
   },
   cozy:{
     emoji:'🛋️', name:'溫馨陷阱模式', en:'COZY TRAP MODE',
     panelCls:'panel-cozy', nameCls:'var(--orange)',
     desc:'你的基地有點太舒適囉！小心這裡會誘發「睡眠病毒」，讓你忘記要維護裝備。建議在舒適環境中加入一點正式感。',
     tip:'偏好舒適環境——記得設定讀書目標來對抗睡意。',
+    situation:'你的理想基地是一個能讓靈魂放鬆的溫柔角落。昏暗的燈光、輕柔的音樂、窩在隱蔽的小空間——這是屬於你的避難所。學習在這裡是一件舒服的事，但記得設定目標，別讓太過舒適讓你忘了任務。',
+    tips:[
+      {icon:'🕯️', text:'準備一盞暖色溫燈（色溫 2700K 左右），替換刺眼白光'},
+      {icon:'🎵', text:'建立一個「讀書專用」Lo-fi 播放清單，固定在開讀前播放'},
+      {icon:'🛋️', text:'在角落放一個小抱枕或靠背，讓身體有支撐感'},
+    ],
   },
   survivalist:{
     emoji:'⚔️', name:'苦行僧模式', en:'SURVIVALIST MODE',
     panelCls:'panel-survivalist', nameCls:'var(--purple)',
     desc:'你的基地太精實了！長期在高壓環境下運作，精神值（SP）會耗損過快。適當加入一點舒適元素，能讓你撐得更久。',
     tip:'偏好精實環境——記得規律休息以維持續航力。',
+    situation:'你的理想基地是一個冷靜、清醒、毫不妥協的作戰室。明亮的光線、絕對的安靜、開闊的桌面——一切多餘的都被排除。這裡是效率的聖地，只要確保適時補給能量，沒有任何任務能擋住你。',
+    tips:[
+      {icon:'☀️', text:'使用全白光燈泡或自然光，讓大腦保持清醒'},
+      {icon:'📵', text:'手機靜音並翻面，或放到視線外的另一個房間'},
+      {icon:'🗑️', text:'清空桌面，只留「這次讀書需要的東西」，其餘全部移走'},
+    ],
   },
 };
 
@@ -913,7 +948,7 @@ function showP2Result(){
   document.getElementById('p2-en').textContent = t.en;
   document.getElementById('p2-desc').textContent = t.desc;
 
-  // Summary
+  // Summary choices
   const wrap = document.getElementById('p2-summary');
   wrap.innerHTML = p2Choices.map((c, i) => {
     const q = BP_QUESTIONS[i];
@@ -923,6 +958,14 @@ function showP2Result(){
       <span class="cs-pick">${c.emoji} ${c.label}</span>
     </div>`;
   }).join('');
+
+  // Situation text
+  document.getElementById('p2-situation').textContent = t.situation;
+
+  // Tips
+  document.getElementById('p2-tips').innerHTML = t.tips.map(tip =>
+    `<div class="tip-item"><span class="tip-icon">${tip.icon}</span><span>${tip.text}</span></div>`
+  ).join('');
 
   go('s-p2r');
 }
