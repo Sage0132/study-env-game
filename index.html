@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>基地建設：我的秘密避難所</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Orbitron:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#04090f;
+  --bg2:#070e1a;
+  --surface:#0b1525;
+  --surface2:#0f1d32;
+  --border:#1a3050;
+  --border-glow:#38bdf8;
+  --cyan:#38bdf8;
+  --cyan-dim:#0e7490;
+  --amber:#f59e0b;
+  --amber-dim:#b45309;
+  --green:#22c55e;
+  --red:#ef4444;
+  --purple:#a855f7;
+  --orange:#fb923c;
+  --text:#dde8f5;
+  --text-dim:#7a98bb;
+  --text-muted:#3d5a7a;
+}
+
+html{scroll-behavior:smooth}
+body{
+  font-family:'Noto Sans TC',sans-serif;
+  background-color:var(--bg);
+  background-image:
+    linear-gradient(rgba(56,189,248,.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(56,189,248,.04) 1px,transparent 1px),
+    radial-gradient(ellipse 80% 60% at 50% 0%,rgba(14,116,144,.12) 0%,transparent 70%);
+  background-size:32px 32px,32px 32px,100% 100%;
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ── SCREENS ── */
+.screen{
+  display:none;
+  min-height:100vh;
+  padding:24px 20px 40px;
+  max-width:600px;
+  margin:0 auto;
+  flex-direction:column;
+  align-items:center;
+  gap:18px;
+}
+.screen.active{display:flex}
+
+/* ── TYPOGRAPHY ── */
+.font-orb{font-family:'Orbitron',monospace}
+.title-main{
+  font-family:'Orbitron',monospace;
+  font-size:clamp(20px,5.5vw,30px);
+  font-weight:900;
+  color:var(--cyan);
+  text-shadow:0 0 24px rgba(56,189,248,.55),0 0 60px rgba(56,189,248,.2);
+  letter-spacing:1px;
+  line-height:1.25;
+  text-align:center;
+}
+.label-sm{
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  color:var(--text-muted);
+}
+
+/* ── PANELS ── */
+.panel{
+  background:linear-gradient(135deg,var(--surface) 0%,var(--surface2) 100%);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:22px;
+  width:100%;
+  position:relative;
+  overflow:hidden;
+}
+.panel::after{
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;
+  height:1px;
+  background:linear-gradient(90deg,transparent,rgba(56,189,248,.3),transparent);
+}
+.panel-cyan{
+  border-color:rgba(56,189,248,.35);
+  box-shadow:0 0 24px rgba(56,189,248,.1),inset 0 0 40px rgba(56,189,248,.03);
+}
+.panel-amber{
+  border-color:rgba(245,158,11,.35);
+  box-shadow:0 0 24px rgba(245,158,11,.1),inset 0 0 40px rgba(245,158,11,.03);
+}
+.panel-amber::after{background:linear-gradient(90deg,transparent,rgba(245,158,11,.3),transparent)}
+.panel-green{
+  border-color:rgba(34,197,94,.4);
+  box-shadow:0 0 32px rgba(34,197,94,.15);
+  background:linear-gradient(135deg,rgba(34,197,94,.06) 0%,var(--surface) 60%);
+}
+.panel-amber-result{
+  border-color:rgba(245,158,11,.4);
+  box-shadow:0 0 32px rgba(245,158,11,.15);
+  background:linear-gradient(135deg,rgba(245,158,11,.06) 0%,var(--surface) 60%);
+}
+.panel-red{
+  border-color:rgba(239,68,68,.4);
+  box-shadow:0 0 32px rgba(239,68,68,.15);
+  background:linear-gradient(135deg,rgba(239,68,68,.06) 0%,var(--surface) 60%);
+}
+.panel-balanced{
+  border-color:rgba(56,189,248,.4);
+  box-shadow:0 0 32px rgba(56,189,248,.15);
+  background:linear-gradient(135deg,rgba(56,189,248,.06) 0%,rgba(168,85,247,.04) 100%);
+}
+.panel-cozy{
+  border-color:rgba(251,146,60,.4);
+  box-shadow:0 0 32px rgba(251,146,60,.15);
+  background:linear-gradient(135deg,rgba(251,146,60,.06) 0%,rgba(245,158,11,.04) 100%);
+}
+.panel-survivalist{
+  border-color:rgba(168,85,247,.4);
+  box-shadow:0 0 32px rgba(168,85,247,.15);
+  background:linear-gradient(135deg,rgba(168,85,247,.07) 0%,rgba(239,68,68,.03) 100%);
+}
+
+/* corner decorations */
+.panel-corners::before,.panel-corners::after{content:'';position:absolute;width:12px;height:12px;border-color:var(--cyan);border-style:solid;opacity:.5}
+.panel-corners::before{top:8px;left:8px;border-width:1px 0 0 1px}
+.panel-corners::after{bottom:8px;right:8px;border-width:0 1px 1px 0}
+
+/* ── PROGRESS ── */
+.progress-wrap{width:100%}
+.progress-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.progress-bar{
+  height:5px;
+  background:rgba(255,255,255,.06);
+  border-radius:3px;
+  overflow:hidden;
+  border:1px solid var(--border);
+}
+.progress-fill{
+  height:100%;
+  border-radius:3px;
+  transition:width .5s cubic-bezier(.4,0,.2,1);
+  background:linear-gradient(90deg,var(--cyan-dim),var(--cyan));
+  box-shadow:0 0 8px rgba(56,189,248,.5);
+}
+.progress-fill-amber{
+  background:linear-gradient(90deg,var(--amber-dim),var(--amber));
+  box-shadow:0 0 8px rgba(245,158,11,.5);
+}
+
+/* ── PHASE CHIP ── */
+.phase-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 14px;border-radius:20px;
+  font-size:11px;font-weight:700;letter-spacing:1.5px;
+  background:rgba(56,189,248,.1);
+  border:1px solid rgba(56,189,248,.3);
+  color:var(--cyan);
+}
+.phase-chip-amber{
+  background:rgba(245,158,11,.1);
+  border-color:rgba(245,158,11,.3);
+  color:var(--amber);
+}
+
+/* ── ATTR BADGE ── */
+.attr-badge{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:5px 14px;border-radius:20px;
+  font-size:12px;font-weight:700;
+  background:rgba(56,189,248,.08);
+  border:1px solid rgba(56,189,248,.2);
+  color:var(--cyan);
+  margin-bottom:14px;
+}
+
+/* ── QUESTION ── */
+.q-text{
+  font-size:clamp(15px,4vw,18px);
+  font-weight:500;
+  line-height:1.65;
+  color:var(--text);
+  text-align:center;
+  margin-bottom:28px;
+}
+
+/* ── RATING GRID ── */
+.rating-grid{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:7px;
+  width:100%;
+}
+.rating-btn{
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:10px 4px 12px;
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  cursor:pointer;
+  transition:border-color .15s,background .15s,transform .15s,box-shadow .15s;
+  color:var(--text-dim);
+  min-height:70px;
+  -webkit-tap-highlight-color:transparent;
+}
+.rating-btn:hover{
+  border-color:var(--cyan);
+  background:rgba(56,189,248,.1);
+  color:var(--cyan);
+  transform:translateY(-2px);
+  box-shadow:0 6px 16px rgba(56,189,248,.2);
+}
+.rating-btn.selected{
+  border-color:var(--cyan);
+  background:rgba(56,189,248,.18);
+  color:var(--cyan);
+  box-shadow:0 0 16px rgba(56,189,248,.35);
+  transform:scale(1.04);
+}
+.r-num{
+  font-family:'Orbitron',monospace;
+  font-size:20px;font-weight:700;
+  line-height:1;
+}
+.r-lbl{font-size:9.5px;text-align:center;line-height:1.25;white-space:pre-line}
+
+/* ── CHOICE GRID ── */
+.choice-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  width:100%;
+}
+.choice-btn{
+  background:var(--surface2);
+  border:2px solid var(--border);
+  border-radius:16px;
+  padding:22px 14px;
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  cursor:pointer;
+  transition:border-color .2s,background .2s,transform .2s,box-shadow .2s;
+  color:var(--text);
+  text-align:center;
+  -webkit-tap-highlight-color:transparent;
+}
+.choice-btn:hover,.choice-btn:focus{
+  border-color:var(--amber);
+  background:rgba(245,158,11,.08);
+  transform:translateY(-3px);
+  box-shadow:0 10px 28px rgba(245,158,11,.18);
+}
+.choice-btn.selected{
+  border-color:var(--amber);
+  background:rgba(245,158,11,.14);
+  box-shadow:0 0 20px rgba(245,158,11,.3);
+}
+.choice-icon{font-size:38px}
+.choice-lbl{font-size:14px;font-weight:700;color:var(--text)}
+.choice-desc{font-size:12px;color:var(--text-dim);line-height:1.45}
+
+/* ── BUTTONS ── */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:15px 28px;border-radius:12px;
+  font-family:'Noto Sans TC',sans-serif;
+  font-size:16px;font-weight:700;
+  cursor:pointer;border:none;
+  transition:transform .2s,box-shadow .2s,opacity .2s;
+  width:100%;min-height:54px;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn-cyan{
+  background:linear-gradient(135deg,var(--cyan-dim),var(--cyan));
+  color:#001a2e;
+  box-shadow:0 0 20px rgba(56,189,248,.35);
+}
+.btn-cyan:hover{transform:translateY(-2px);box-shadow:0 4px 28px rgba(56,189,248,.5)}
+.btn-cyan:active{transform:scale(.98)}
+.btn-ghost{
+  background:transparent;
+  border:1px solid var(--border);
+  color:var(--text-dim);
+}
+.btn-ghost:hover{border-color:var(--text-dim);color:var(--text)}
+
+/* ── RESULT TIER ── */
+.tier-emoji{font-size:64px;display:block;text-align:center;filter:drop-shadow(0 0 20px currentColor)}
+.tier-name{
+  font-family:'Orbitron',monospace;
+  font-size:clamp(15px,4vw,20px);
+  font-weight:900;
+  text-align:center;
+  margin:8px 0 3px;
+}
+.tier-en{font-size:12px;letter-spacing:2px;text-align:center;opacity:.6;margin-bottom:12px}
+.score-row{
+  display:flex;align-items:baseline;justify-content:center;
+  gap:3px;margin:12px 0;
+}
+.score-big{
+  font-family:'Orbitron',monospace;
+  font-size:52px;font-weight:900;line-height:1;
+}
+.score-of{font-family:'Orbitron',monospace;font-size:18px;color:var(--text-muted)}
+.tier-desc{font-size:14px;line-height:1.7;color:var(--text-dim);text-align:center}
+
+/* ── ATTR BREAKDOWN ── */
+.breakdown-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  width:100%;
+}
+.attr-row{
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:9px;
+  padding:10px 12px;
+  display:flex;align-items:center;gap:8px;
+}
+.attr-row-icon{font-size:15px;flex-shrink:0}
+.attr-row-body{flex:1;min-width:0}
+.attr-row-name{font-size:10.5px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.attr-bar{height:3px;background:var(--border);border-radius:2px;margin-top:5px;overflow:hidden}
+.attr-bar-fill{height:100%;border-radius:2px;transition:width .7s cubic-bezier(.4,0,.2,1)}
+.attr-score{font-family:'Orbitron',monospace;font-size:11px;font-weight:700;flex-shrink:0}
+
+/* ── CHOICE SUMMARY ── */
+.choice-summary-row{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 0;
+  border-bottom:1px solid var(--border);
+}
+.choice-summary-row:last-child{border-bottom:none}
+.cs-icon{font-size:16px;flex-shrink:0}
+.cs-attr{font-size:12px;color:var(--text-muted)}
+.cs-pick{margin-left:auto;font-size:13px;font-weight:700;color:var(--text)}
+
+/* ── FINAL ── */
+.final-row{
+  display:flex;align-items:center;gap:14px;
+}
+.final-emoji{font-size:36px;flex-shrink:0}
+.final-body{}
+.final-name{font-size:15px;font-weight:700}
+.final-sub{font-size:12px;color:var(--text-dim);margin-top:3px;line-height:1.45}
+
+/* ── DECORATIVE ── */
+.hex-bg{
+  position:absolute;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg width='40' height='46' viewBox='0 0 40 46' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 1L38 11V31L20 41L2 31V11L20 1Z' stroke='%2338bdf8' stroke-opacity='0.04' stroke-width='1'/%3E%3C/svg%3E");
+  background-size:40px 46px;
+  pointer-events:none;opacity:.5;
+}
+.scan-line{
+  position:absolute;inset:0;border-radius:inherit;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.06) 3px,rgba(0,0,0,.06) 4px);
+  pointer-events:none;
+}
+.glow-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--cyan);
+  box-shadow:0 0 8px var(--cyan);
+  animation:blink 2s infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeInUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 20px rgba(56,189,248,.15)}50%{box-shadow:0 0 40px rgba(56,189,248,.3)}}
+
+.anim-up{animation:fadeInUp .4s cubic-bezier(.4,0,.2,1) both}
+.anim-in{animation:fadeIn .35s ease both}
+.anim-scale{animation:scaleIn .4s cubic-bezier(.34,1.56,.64,1) both}
+
+.delay-1{animation-delay:.05s}
+.delay-2{animation-delay:.1s}
+.delay-3{animation-delay:.15s}
+.delay-4{animation-delay:.2s}
+.delay-5{animation-delay:.25s}
+
+/* ── INTRO LOGO ── */
+.intro-logo{
+  width:100px;height:100px;
+  background:linear-gradient(135deg,var(--surface),var(--surface2));
+  border:1px solid rgba(56,189,248,.35);
+  border-radius:24px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:52px;
+  box-shadow:0 0 40px rgba(56,189,248,.2),inset 0 0 30px rgba(56,189,248,.05);
+  animation:glowPulse 3s infinite;
+  position:relative;
+}
+
+/* ── DIVIDER ── */
+.divider{
+  width:100%;height:1px;
+  background:linear-gradient(90deg,transparent,var(--border),transparent);
+  margin:4px 0;
+}
+
+/* ── STAT ROW ── */
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)}
+.stat-row:last-child{border-bottom:none}
+
+/* ── W FULL ── */
+.w-full{width:100%}
+.text-center{text-align:center}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 0 · INTRO
+═══════════════════════════════════════ -->
+<section id="s-intro" class="screen active">
+
+  <div style="height:12px"></div>
+
+  <div class="intro-logo anim-scale">
+    <div class="scan-line" style="border-radius:24px"></div>
+    🏚️
+  </div>
+
+  <div class="text-center anim-up delay-1">
+    <div class="label-sm" style="margin-bottom:10px">MISSION BRIEFING · STUDY SYSTEM v2.0</div>
+    <h1 class="title-main">基地建設<br>我的秘密避難所</h1>
+  </div>
+
+  <div class="panel panel-cyan panel-corners anim-up delay-2" style="text-align:center">
+    <div class="hex-bg"></div>
+    <div class="scan-line"></div>
+    <p style="font-size:14px;line-height:1.9;color:var(--text-dim)">
+      冒險者，你在外面戰鬥（上課）已經很久了。<br>
+      是時候回到 <span style="color:var(--cyan);font-weight:700">基地</span> 進行
+      <span style="color:var(--amber);font-weight:700">裝備維護</span> 了！<br><br>
+      本次任務分兩個階段：<br>
+      <span style="color:var(--text)">⚙️ 第一階段</span>　掃描你的現有基地狀態<br>
+      <span style="color:var(--text)">🗺️ 第二階段</span>　設計你的理想基地藍圖
+    </p>
+    <div class="divider" style="margin:14px 0"></div>
+    <div style="display:flex;justify-content:center;gap:24px">
+      <span style="font-size:12px;color:var(--text-muted)">📋 12 + 3 題</span>
+      <span style="font-size:12px;color:var(--text-muted)">⏱ 約 3 分鐘</span>
+      <span style="font-size:12px;color:var(--text-muted)">📱 手機友善</span>
+    </div>
+  </div>
+
+  <button class="btn btn-cyan anim-up delay-3" onclick="startPhase1()">
+    <span>⚡</span><span>開始基地掃描</span>
+  </button>
+
+  <div style="display:flex;align-items:center;gap:8px" class="anim-up delay-4">
+    <div class="glow-dot"></div>
+    <span class="label-sm">SYSTEM READY</span>
+    <div class="glow-dot"></div>
+  </div>
+
+</section>
+
+
+<!-- ═══════════════════════════════════════
+     SCREEN 1 · PHASE 1 QUESTIONS
+═══════════════════════════════════════ -->
+<section id="s-p1q" class="screen">
+
+  <div class="progress-wrap w-full">
+    <div class="progress-header">
+      <div class="phase-chip">⚙️ PHASE 1 · 基地掃描</div>
+      <span class="label-sm" id="p1-counter">1 / 12</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="p1-bar" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="panel panel-cyan panel-corners w-full" id="q-card" style="text-align:center">
+    <div class="scan-line"></div>
+    <div id="q-attr-badge" class="attr-badge">⚡ 核心啟動</div>
+    <div class="q-text" id="q-text"></div>
+    <div class="rating-grid" id="rating-grid"></div>
+  </div>
+
+  <p class="label-sm" style="text-align:center;opacity:.6">請評估你最常使用的讀書環境</p>
+
+</section>
+
+
+<!-- ═══════════════════════════════════════
+     SCREEN 2 · PHASE 1 RESULT
+═══════════════════════════════════════ -->
+<section id="s-p1r" class="screen">
+
+  <div class="label-sm anim-in">⚙️ 掃描完成 · SCAN COMPLETE</div>
+
+  <div class="panel w-full anim-scale" id="p1-tier-card">
+    <div class="scan-line"></div>
+    <span class="tier-emoji" id="p1-emoji"></span>
+    <div class="tier-name" id="p1-name"></div>
+    <div class="tier-en" id="p1-en"></div>
+    <div class="score-row">
+      <span class="score-big" id="p1-score"></span>
+      <span class="score-of">/ 60</span>
+    </div>
+    <div class="tier-desc" id="p1-desc"></div>
+  </div>
+
+  <div class="panel panel-cyan w-full anim-up delay-1">
+    <div style="font-size:11px;color:var(--text-muted);letter-spacing:1.5px;margin-bottom:14px;font-weight:700">⚙️ 屬性分析報告</div>
+    <div class="breakdown-grid" id="p1-breakdown"></div>
+  </div>
+
+  <button class="btn btn-cyan anim-up delay-2" onclick="startPhase2()">
+    🗺️ 繼續設計基地藍圖
+  </button>
+
+</section>
+
+
+<!-- ═══════════════════════════════════════
+     SCREEN 3 · PHASE 2 QUESTIONS
+═══════════════════════════════════════ -->
+<section id="s-p2q" class="screen">
+
+  <div class="progress-wrap w-full">
+    <div class="progress-header">
+      <div class="phase-chip phase-chip-amber">🗺️ PHASE 2 · 藍圖設計</div>
+      <span class="label-sm" id="p2-counter">1 / 3</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill progress-fill-amber" id="p2-bar" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="panel panel-amber w-full" id="bp-card" style="text-align:center">
+    <div class="scan-line"></div>
+    <div id="bp-attr-badge" class="attr-badge" style="background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.2);color:var(--amber)">🔆 光學模組</div>
+    <div class="q-text" id="bp-text"></div>
+    <div class="choice-grid" id="choice-grid"></div>
+  </div>
+
+  <p class="label-sm" style="text-align:center;opacity:.6">根據直覺選擇，沒有對錯之分</p>
+
+</section>
+
+
+<!-- ═══════════════════════════════════════
+     SCREEN 4 · PHASE 2 RESULT
+═══════════════════════════════════════ -->
+<section id="s-p2r" class="screen">
+
+  <div class="label-sm anim-in">🗺️ 藍圖分析完成 · BLUEPRINT ANALYZED</div>
+
+  <div class="panel w-full anim-scale" id="p2-tier-card">
+    <div class="scan-line"></div>
+    <span class="tier-emoji" id="p2-emoji"></span>
+    <div class="tier-name" id="p2-name"></div>
+    <div class="tier-en" id="p2-en"></div>
+    <div class="tier-desc" id="p2-desc" style="margin-top:8px"></div>
+  </div>
+
+  <div class="panel panel-amber w-full anim-up delay-1">
+    <div style="font-size:11px;color:var(--text-muted);letter-spacing:1.5px;margin-bottom:4px;font-weight:700">🔬 藍圖選擇紀錄</div>
+    <div id="p2-summary"></div>
+  </div>
+
+  <button class="btn btn-cyan anim-up delay-2" onclick="showFinal()">
+    📊 查看完整診斷報告
+  </button>
+
+</section>
+
+
+<!-- ═══════════════════════════════════════
+     SCREEN 5 · FINAL REPORT
+═══════════════════════════════════════ -->
+<section id="s-final" class="screen">
+
+  <div class="text-center anim-up">
+    <div class="label-sm" style="margin-bottom:8px">任務完成 · MISSION COMPLETE</div>
+    <h2 class="title-main" style="font-size:clamp(18px,5vw,24px)">基地診斷報告</h2>
+  </div>
+
+  <div class="panel panel-cyan anim-up delay-1 w-full">
+    <div class="label-sm" style="margin-bottom:12px">⚡ 現有基地狀態</div>
+    <div class="final-row">
+      <span class="final-emoji" id="final-p1-emoji"></span>
+      <div class="final-body">
+        <div class="final-name" id="final-p1-name"></div>
+        <div class="final-sub" id="final-p1-sub"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel panel-amber w-full anim-up delay-2">
+    <div class="label-sm" style="margin-bottom:12px;color:var(--amber)">🗺️ 理想基地藍圖</div>
+    <div class="final-row">
+      <span class="final-emoji" id="final-p2-emoji"></span>
+      <div class="final-body">
+        <div class="final-name" id="final-p2-name"></div>
+        <div class="final-sub" id="final-p2-sub"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel w-full anim-up delay-3">
+    <div class="label-sm" style="margin-bottom:12px">💡 給你的作戰建議</div>
+    <p id="final-advice" style="font-size:14px;line-height:1.85;color:var(--text-dim)"></p>
+  </div>
+
+  <button class="btn btn-ghost anim-up delay-4" onclick="restart()">
+    🔄 重新測驗
+  </button>
+
+  <p class="label-sm" style="text-align:center;opacity:.4">
+    STUDY ENVIRONMENT ASSESSMENT v2.0<br>
+    參考修改自李麗君譯（2007）。做個成功學習的大學生
+  </p>
+
+</section>
+
+
+<script>
+// ═══════════════════════════════════
+// DATA
+// ═══════════════════════════════════
+const QUESTIONS = [
+  {id:1,  attr:'核心啟動',   icon:'⚡', reverse:false,
+   text:'進入基地後，你的系統能立刻上線運作嗎？（進入讀書環境後能馬上開始讀書）'},
+  {id:2,  attr:'集中力模組', icon:'🎯', reverse:false,
+   text:'在這個基地中，你能專注於要完成的任務嗎？'},
+  {id:3,  attr:'電磁干擾α',  icon:'📡', reverse:true,
+   text:'附近是否有信號干擾？（旁人找你聊天、吃東西等干擾）'},
+  {id:4,  attr:'電磁干擾β',  icon:'📱', reverse:true,
+   text:'在這個基地，你是否常常拿起手機或其他 3C 裝置？'},
+  {id:5,  attr:'當機指數',   icon:'💤', reverse:true,
+   text:'在這個基地，你是否容易睡著、做白日夢或發呆？'},
+  {id:6,  attr:'溫控系統',   icon:'🌡️', reverse:false,
+   text:'基地的溫度讓你感到舒適嗎？'},
+  {id:7,  attr:'人機介面',   icon:'🪑', reverse:false,
+   text:'你的戰鬥座艙（桌椅）夠舒適嗎？'},
+  {id:8,  attr:'視覺感測器', icon:'💡', reverse:false,
+   text:'光線是否充足，能讓你清楚閱讀所有資料？（舒服不刺眼）'},
+  {id:9,  attr:'裝備倉庫',   icon:'📚', reverse:false,
+   text:'在這裡，你可以方便取用所需的學習裝備嗎？（參考書、工具等）'},
+  {id:10, attr:'能量補給',   icon:'🔋', reverse:false,
+   text:'你在基地裡的休息節奏，能讓你維持作戰專注度嗎？'},
+  {id:11, attr:'快速復甦',   icon:'🔄', reverse:false,
+   text:'休息結束後，你能夠立刻回到作戰狀態嗎？'},
+  {id:12, attr:'任務完成率', icon:'📋', reverse:false,
+   text:'在這個基地中，你容易執行並完成自己設定的讀書計畫嗎？'},
+];
+
+const RATING_LABELS = ['幾乎\n不符合','不太\n符合','大致\n符合','大部分\n符合','完全\n符合'];
+
+const BP_QUESTIONS = [
+  {id:'A', attr:'光學模組', icon:'🔆',
+   text:'你心目中的理想基地，光線環境是？',
+   opts:[
+     {emoji:'🕯️', label:'昏暗柔和', desc:'燈光溫暖低調，感覺放鬆自在', type:'cozy'},
+     {emoji:'☀️', label:'明亮充足', desc:'光線清晰，思緒清醒有活力',   type:'stern'},
+   ]},
+  {id:'B', attr:'音頻模組', icon:'🎧',
+   text:'你心目中的理想基地，聲音環境是？',
+   opts:[
+     {emoji:'🎵', label:'背景音樂', desc:'輕音樂讓你放鬆讀書，更有節奏', type:'cozy'},
+     {emoji:'🔇', label:'完全安靜', desc:'無聲讓你最大程度集中',         type:'stern'},
+   ]},
+  {id:'C', attr:'空間配置', icon:'🏗️',
+   text:'你心目中的理想基地，空間感是？',
+   opts:[
+     {emoji:'🏠', label:'隱蔽小角落', desc:'窩在小空間裡，有安全感',       type:'cozy'},
+     {emoji:'🗺️', label:'開闊大桌子', desc:'大空間讓你思路開闊，備感正式', type:'stern'},
+   ]},
+];
+
+const P1_TIERS = {
+  legendary:{
+    emoji:'🏆', name:'完美基地', en:'LEGENDARY WORKSHOP',
+    panelCls:'panel-green', scoreCls:'var(--green)',
+    desc:'你的基地十分完美！具備極高的防禦力和產能，這裡可以讓你盡情打造神級裝備。繼續維持這個環境吧！',
+  },
+  scrap:{
+    emoji:'🔧', name:'堪用基地', en:'SCRAP WORKSHOP',
+    panelCls:'panel-amber-result', scoreCls:'var(--amber)',
+    desc:'你的基地能量不穩，雖然還能運作，但偶爾會斷訊。還需要幾個零件來優化，可針對分數較低的屬性進行調整。',
+  },
+  ruins:{
+    emoji:'💀', name:'廢墟基地', en:'ABANDONED RUINS',
+    panelCls:'panel-red', scoreCls:'var(--red)',
+    desc:'基地破爛不堪，干擾波過強！建議立刻進行毀滅性重建，或尋找新的避難所，才能讓你的戰力全開。',
+  },
+};
+
+const P2_TIERS = {
+  balanced:{
+    emoji:'💎', name:'完美平衡模式', en:'BALANCED MODE',
+    panelCls:'panel-balanced', nameCls:'var(--cyan)',
+    desc:'你的藍圖達到了產能與舒適的完美平衡！這是長期作戰的最佳選擇，能讓你既保持專注，又不會耗盡精神值。',
+    tip:'環境偏好多元，能適應不同情境的作戰需求。',
+  },
+  cozy:{
+    emoji:'🛋️', name:'溫馨陷阱模式', en:'COZY TRAP MODE',
+    panelCls:'panel-cozy', nameCls:'var(--orange)',
+    desc:'你的基地有點太舒適囉！小心這裡會誘發「睡眠病毒」，讓你忘記要維護裝備。建議在舒適環境中加入一點正式感。',
+    tip:'偏好舒適環境——記得設定讀書目標來對抗睡意。',
+  },
+  survivalist:{
+    emoji:'⚔️', name:'苦行僧模式', en:'SURVIVALIST MODE',
+    panelCls:'panel-survivalist', nameCls:'var(--purple)',
+    desc:'你的基地太精實了！長期在高壓環境下運作，精神值（SP）會耗損過快。適當加入一點舒適元素，能讓你撐得更久。',
+    tip:'偏好精實環境——記得規律休息以維持續航力。',
+  },
+};
+
+// ═══════════════════════════════════
+// STATE
+// ═══════════════════════════════════
+let p1Idx = 0, p1Answers = [];
+let p2Idx = 0, p2Choices = [];
+let p1TierKey = '', p2TierKey = '';
+
+// ═══════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════
+function go(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById(id);
+  el.classList.add('active');
+  window.scrollTo({top:0,behavior:'instant'});
+  // Re-trigger animations
+  el.querySelectorAll('[class*="anim-"]').forEach(n => {
+    n.style.animation='none';
+    void n.offsetWidth;
+    n.style.animation='';
+  });
+}
+
+// ═══════════════════════════════════
+// PHASE 1
+// ═══════════════════════════════════
+function startPhase1(){
+  p1Idx = 0; p1Answers = [];
+  go('s-p1q');
+  renderQ();
+}
+
+function renderQ(){
+  const q = QUESTIONS[p1Idx];
+  const pct = (p1Idx / QUESTIONS.length) * 100;
+
+  document.getElementById('p1-counter').textContent = `${p1Idx+1} / ${QUESTIONS.length}`;
+  document.getElementById('p1-bar').style.width = pct + '%';
+  document.getElementById('q-attr-badge').textContent = `${q.icon} ${q.attr}`;
+  document.getElementById('q-text').textContent = q.text;
+
+  // Animate card
+  const card = document.getElementById('q-card');
+  card.style.animation = 'none';
+  void card.offsetWidth;
+  card.style.animation = 'fadeInUp .35s cubic-bezier(.4,0,.2,1) both';
+
+  // Build rating buttons
+  const grid = document.getElementById('rating-grid');
+  grid.innerHTML = '';
+  for(let i = 1; i <= 5; i++){
+    const btn = document.createElement('button');
+    btn.className = 'rating-btn';
+    btn.innerHTML = `<span class="r-num">${i}</span><span class="r-lbl">${RATING_LABELS[i-1]}</span>`;
+    btn.addEventListener('click', () => pickRating(btn, i));
+    grid.appendChild(btn);
+  }
+}
+
+function pickRating(btn, val){
+  // Disable all while animating
+  document.querySelectorAll('.rating-btn').forEach(b => b.disabled = true);
+  btn.classList.add('selected');
+  setTimeout(() => {
+    p1Answers.push(val);
+    p1Idx++;
+    if(p1Idx < QUESTIONS.length){
+      renderQ();
+    } else {
+      showP1Result();
+    }
+  }, 200);
+}
+
+// ═══════════════════════════════════
+// PHASE 1 RESULT
+// ═══════════════════════════════════
+function adjScore(val, reverse){ return reverse ? (6 - val) : val; }
+
+function showP1Result(){
+  const total = p1Answers.reduce((sum, v, i) => sum + adjScore(v, QUESTIONS[i].reverse), 0);
+  p1TierKey = total >= 48 ? 'legendary' : total >= 30 ? 'scrap' : 'ruins';
+  const t = P1_TIERS[p1TierKey];
+
+  // Tier card
+  const card = document.getElementById('p1-tier-card');
+  card.className = `panel w-full anim-scale ${t.panelCls}`;
+  document.getElementById('p1-emoji').textContent = t.emoji;
+  document.getElementById('p1-name').textContent = t.name;
+  document.getElementById('p1-name').style.color = t.scoreCls;
+  document.getElementById('p1-en').textContent = t.en;
+  document.getElementById('p1-score').textContent = total;
+  document.getElementById('p1-score').style.color = t.scoreCls;
+  document.getElementById('p1-desc').textContent = t.desc;
+
+  // Breakdown
+  const grid = document.getElementById('p1-breakdown');
+  grid.innerHTML = '';
+  QUESTIONS.forEach((q, i) => {
+    const adj = adjScore(p1Answers[i], q.reverse);
+    const pct = (adj / 5) * 100;
+    const color = adj >= 4 ? 'var(--green)' : adj >= 3 ? 'var(--amber)' : 'var(--red)';
+    grid.innerHTML += `
+      <div class="attr-row">
+        <span class="attr-row-icon">${q.icon}</span>
+        <div class="attr-row-body">
+          <div class="attr-row-name">${q.attr}</div>
+          <div class="attr-bar">
+            <div class="attr-bar-fill" style="width:${pct}%;background:${color}"></div>
+          </div>
+        </div>
+        <span class="attr-score" style="color:${color}">${adj}</span>
+      </div>`;
+  });
+
+  go('s-p1r');
+}
+
+// ═══════════════════════════════════
+// PHASE 2
+// ═══════════════════════════════════
+function startPhase2(){
+  p2Idx = 0; p2Choices = [];
+  go('s-p2q');
+  renderBP();
+}
+
+function renderBP(){
+  const q = BP_QUESTIONS[p2Idx];
+  const pct = (p2Idx / BP_QUESTIONS.length) * 100;
+
+  document.getElementById('p2-counter').textContent = `${p2Idx+1} / ${BP_QUESTIONS.length}`;
+  document.getElementById('p2-bar').style.width = pct + '%';
+  document.getElementById('bp-attr-badge').textContent = `${q.icon} ${q.attr}`;
+  document.getElementById('bp-text').textContent = q.text;
+
+  const card = document.getElementById('bp-card');
+  card.style.animation = 'none';
+  void card.offsetWidth;
+  card.style.animation = 'fadeInUp .35s cubic-bezier(.4,0,.2,1) both';
+
+  const grid = document.getElementById('choice-grid');
+  grid.innerHTML = '';
+  q.opts.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = `
+      <span class="choice-icon">${opt.emoji}</span>
+      <span class="choice-lbl">${opt.label}</span>
+      <span class="choice-desc">${opt.desc}</span>`;
+    btn.addEventListener('click', () => pickChoice(btn, opt));
+    grid.appendChild(btn);
+  });
+}
+
+function pickChoice(btn, opt){
+  document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+  btn.classList.add('selected');
+  setTimeout(() => {
+    p2Choices.push(opt);
+    p2Idx++;
+    if(p2Idx < BP_QUESTIONS.length){
+      renderBP();
+    } else {
+      showP2Result();
+    }
+  }, 220);
+}
+
+// ═══════════════════════════════════
+// PHASE 2 RESULT
+// ═══════════════════════════════════
+function showP2Result(){
+  const cozyN = p2Choices.filter(c => c.type === 'cozy').length;
+  p2TierKey = cozyN === 3 ? 'cozy' : cozyN === 0 ? 'survivalist' : 'balanced';
+  const t = P2_TIERS[p2TierKey];
+
+  const card = document.getElementById('p2-tier-card');
+  card.className = `panel w-full anim-scale ${t.panelCls}`;
+  document.getElementById('p2-emoji').textContent = t.emoji;
+  document.getElementById('p2-name').textContent = t.name;
+  document.getElementById('p2-name').style.color = t.nameCls;
+  document.getElementById('p2-en').textContent = t.en;
+  document.getElementById('p2-desc').textContent = t.desc;
+
+  // Summary
+  const wrap = document.getElementById('p2-summary');
+  wrap.innerHTML = p2Choices.map((c, i) => {
+    const q = BP_QUESTIONS[i];
+    return `<div class="choice-summary-row">
+      <span class="cs-icon">${q.icon}</span>
+      <span class="cs-attr">${q.attr}</span>
+      <span class="cs-pick">${c.emoji} ${c.label}</span>
+    </div>`;
+  }).join('');
+
+  go('s-p2r');
+}
+
+// ═══════════════════════════════════
+// FINAL
+// ═══════════════════════════════════
+function showFinal(){
+  const t1 = P1_TIERS[p1TierKey];
+  const t2 = P2_TIERS[p2TierKey];
+  const total = p1Answers.reduce((s,v,i) => s + adjScore(v, QUESTIONS[i].reverse), 0);
+
+  document.getElementById('final-p1-emoji').textContent = t1.emoji;
+  document.getElementById('final-p1-name').textContent = t1.name;
+  document.getElementById('final-p1-sub').textContent = `總分 ${total} / 60 分`;
+
+  document.getElementById('final-p2-emoji').textContent = t2.emoji;
+  document.getElementById('final-p2-name').textContent = t2.name;
+  document.getElementById('final-p2-sub').textContent = t2.tip;
+
+  // Advice
+  let advice;
+  if(p1TierKey === 'legendary' && p2TierKey === 'balanced'){
+    advice = '太棒了！你的基地與藍圖完全吻合，目前的環境就是你的最佳狀態，繼續保持，這裡就是你的神聖殿堂！';
+  } else if(p1TierKey === 'ruins'){
+    advice = '你的現有基地需要大幅改善。參考你的藍圖偏好，優先調整干擾最嚴重的屬性，一次改善一項，循序漸進打造你的理想基地！';
+  } else if(p2TierKey === 'cozy'){
+    advice = '舒適環境能讓你快速進入狀態，但記得設定明確的讀書目標，避免「太舒適而忘了讀書」的陷阱！';
+  } else if(p2TierKey === 'survivalist'){
+    advice = '高效環境有利於衝刺型學習！但記得規律安排 5–10 分鐘休息，補充能量後回來效率更高。';
+  } else {
+    advice = '你的環境已有不錯基礎！試著針對屬性分析中分數較低的項目逐步調整，把堪用基地升級為完美基地。';
+  }
+  document.getElementById('final-advice').textContent = advice;
+
+  go('s-final');
+}
+
+// ═══════════════════════════════════
+// RESTART
+// ═══════════════════════════════════
+function restart(){
+  p1Idx=0; p1Answers=[];
+  p2Idx=0; p2Choices=[];
+  p1TierKey=''; p2TierKey='';
+  go('s-intro');
+}
+</script>
+</body>
+</html>
